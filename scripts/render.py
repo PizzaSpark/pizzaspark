@@ -84,6 +84,8 @@ WORK = [
          tags=["React", "TanStack", "Hono", "Durable Objects", "Neon", "Drizzle", "Playwright"], link=True),
     dict(slug="songbook", title="Platinum Songbook", tagline="Find any song on your karaoke machine",
          tags=["Flutter", "Dart", "SQLite", "Cloudflare Workers"], link=True),
+    dict(slug="neria", title="Neria", tagline="Download, clip and compress, in one portable app",
+         tags=["Rust", "Slint", "yt-dlp", "FFmpeg", "mpv"], link=True),
 ]
 
 # A few from the portfolio's "See all" list, shown as compact rows. `kind` is
@@ -91,7 +93,6 @@ WORK = [
 MORE = [
     dict(slug="alapaap", title="Alapaap", tagline="Philippine weather at a glance", kind="Google Play"),
     dict(slug="eskora", title="Eskora", tagline="Your school week, organized", kind="Coming soon"),
-    dict(slug="neria", title="Neria", tagline="Download, clip and compress, in one portable app", kind="Windows"),
     dict(slug="gphotos-freer", title="gphotos-freer", tagline="Stop Google Photos eating your storage", kind="Open source"),
 ]
 

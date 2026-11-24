@@ -9,18 +9,18 @@ I’m Sean Godric Reyes, Seanti for short. I turn messy real-world problems into
 
 <br>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-head-dark.svg" /><img alt="Selected work: four things worth opening" src="assets/work-head-light.svg" width="100%" /></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-head-dark.svg" /><img alt="Selected work: five things worth opening" src="assets/work-head-light.svg" width="100%" /></picture>
 <a href="https://humanzlab.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-humanzlab-dark.svg" /><img alt="01 Humanzlab HR &amp; Payroll: Hiring, HR and payroll, all in one place." src="assets/work-humanzlab-light.svg" width="100%" /></picture></a>
 <a href="https://crm.seanti.workers.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-crm-dark.svg" /><img alt="02 CRM: A CRM that stays fast when the data gets big." src="assets/work-crm-light.svg" width="100%" /></picture></a>
 <a href="https://tasks.seanti.workers.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-tasks-dark.svg" /><img alt="03 Realtime Task Management: One board, and everyone sees it change at once." src="assets/work-tasks-light.svg" width="100%" /></picture></a>
 <a href="https://play.google.com/store/apps/details?id=com.seanti.pksongbook"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-songbook-dark.svg" /><img alt="04 Platinum Songbook: Find any song on your karaoke machine." src="assets/work-songbook-light.svg" width="100%" /></picture></a>
+<a href="https://github.com/PizzaSpark/neria"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-neria-dark.svg" /><img alt="05 Neria: Download, clip and compress, in one portable app." src="assets/work-neria-light.svg" width="100%" /></picture></a>
 
 <br>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-head-dark.svg" /><img alt="More projects: and a few more" src="assets/more-head-light.svg" width="100%" /></picture>
 <a href="https://play.google.com/store/apps/details?id=com.seanti.alapaap"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-alapaap-dark.svg" /><img alt="Alapaap: Philippine weather at a glance (Google Play)." src="assets/more-alapaap-light.svg" width="100%" /></picture></a>
 <a href="https://play.google.com/store/apps/details?id=com.seanti.eskora"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-eskora-dark.svg" /><img alt="Eskora: Your school week, organized (Coming soon)." src="assets/more-eskora-light.svg" width="100%" /></picture></a>
-<a href="https://github.com/PizzaSpark/neria"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-neria-dark.svg" /><img alt="Neria: Download, clip and compress, in one portable app (Windows)." src="assets/more-neria-light.svg" width="100%" /></picture></a>
 <a href="https://github.com/PizzaSpark/gphotos-freer"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-gphotos-freer-dark.svg" /><img alt="gphotos-freer: Stop Google Photos eating your storage (Open source)." src="assets/more-gphotos-freer-light.svg" width="100%" /></picture></a>
 
 <br>
