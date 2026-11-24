@@ -68,7 +68,7 @@ PROFILE = dict(
         ("stack", "React · Hono · Postgres"),
         ("mobile", "Flutter · Kotlin · KMP"),
         ("ships on", "Cloudflare · Neon"),
-        ("on Play", "Songbook · Alapaap · Eskora"),
+        ("on Play", "Songbook · Alapaap"),
         ("into", "cosplay & idols"),
     ],
 )
@@ -84,15 +84,15 @@ WORK = [
          tags=["React", "TanStack", "Hono", "Durable Objects", "Neon", "Drizzle", "Playwright"], link=True),
     dict(slug="songbook", title="Platinum Songbook", tagline="Find any song on your karaoke machine",
          tags=["Flutter", "Dart", "SQLite", "Cloudflare Workers"], link=True),
-    dict(slug="alapaap", title="Alapaap", tagline="Philippine weather at a glance",
-         tags=["Kotlin Multiplatform", "Compose", "Ktor"], link=True),
-    dict(slug="eskora", title="Eskora", tagline="Your school week, organized, with on-device AI",
-         tags=["Flutter", "Gemini Nano", "Cloudflare Workers", "Neon"], link=True),
-    # Not on the portfolio yet; descriptions come from each repo's README.
-    dict(slug="neria", title="Neria", tagline="Download, clip and compress video, in one portable app",
-         tags=["Rust", "Slint", "yt-dlp", "FFmpeg", "mpv"], link=True),
-    dict(slug="gphotos-freer", title="gphotos-freer", tagline="Moves Google Photos off your paid storage, losing nothing",
-         tags=["Python", "JavaScript", "PowerShell", "ExifTool"], link=True),
+]
+
+# A few from the portfolio's "See all" list, shown as compact rows. `kind` is
+# the small label on the right.
+MORE = [
+    dict(slug="alapaap", title="Alapaap", tagline="Philippine weather at a glance", kind="Google Play"),
+    dict(slug="eskora", title="Eskora", tagline="Your school week, organized", kind="Coming soon"),
+    dict(slug="neria", title="Neria", tagline="Download, clip and compress, in one portable app", kind="Windows"),
+    dict(slug="gphotos-freer", title="gphotos-freer", tagline="Stop Google Photos eating your storage", kind="Open source"),
 ]
 
 STACK = [
@@ -484,6 +484,41 @@ def work_row_mobile(theme, i, item):
     return svg
 
 
+def more_head(theme, mobile=False):
+    W = M_WIDTH if mobile else WIDTH
+    h = 70 if mobile else 78
+    svg = Svg(W, h, theme, "More projects")
+    svg.eyebrow(4, 22, "More projects", 220 if mobile else 360)
+    svg.text(2, 54 if mobile else 60, "And a few more", size=21 if mobile else 24, weight=700, tracking=-0.02)
+    svg.add(f'<line x1="2" y1="{h - 2}" x2="{W - 2}" y2="{h - 2}" stroke="{svg.c("border")}" stroke-width="1.5"/>')
+    return svg
+
+
+def more_row(theme, item, mobile=False):
+    """A compact one-line row: title, tagline, a small label and an arrow."""
+    label = item["kind"].upper()
+    alt = f"{item['title']}: {item['tagline']} ({item['kind']})"
+    if mobile:
+        W = M_WIDTH
+        tag_lines = wrap(("G", 400), item["tagline"], 14, W - 34)
+        h = 50 + (len(tag_lines) - 1) * 19 + 14
+        svg = Svg(W, h, theme, alt)
+        svg.text(4, 26, item["title"], size=17, weight=700, tracking=-0.02)
+        for j, line in enumerate(tag_lines):
+            svg.text(4, 49 + j * 19, line, size=14, fill="muted")
+        svg.text(W - 34, 25, label, size=10, mono=True, fill="subtle", anchor="end", tracking=0.06)
+        svg.arrow(W - 14, 20, size=10, diagonal=True, stroke=1.8)
+    else:
+        W, h = WIDTH, 58
+        svg = Svg(W, h, theme, alt)
+        tw = svg.text(4, 35, item["title"], size=19, weight=700, tracking=-0.02)
+        svg.text(4 + tw + 14, 35, item["tagline"], size=15, fill="muted")
+        svg.text(W - 40, 34, label, size=10.5, mono=True, fill="subtle", anchor="end", tracking=0.06)
+        svg.arrow(W - 16, 30, size=10, diagonal=True, stroke=1.8)
+    svg.add(f'<line x1="2" y1="{h - 2}" x2="{W - 2}" y2="{h - 2}" stroke="{svg.c("line")}" stroke-width="1.2"/>')
+    return svg
+
+
 def stack(theme, mobile=False):
     W = M_WIDTH if mobile else WIDTH
     chip_h, gap = 32, 10
@@ -642,6 +677,10 @@ def main():
         write(f"work-head-m-{theme}.svg", work_head_mobile(theme))
         for i, item in enumerate(WORK):
             write(f"work-{item['slug']}-m-{theme}.svg", work_row_mobile(theme, i, item))
+        for mobile, m in ((False, ""), (True, "-m")):
+            write(f"more-head{m}-{theme}.svg", more_head(theme, mobile))
+            for item in MORE:
+                write(f"more-{item['slug']}{m}-{theme}.svg", more_row(theme, item, mobile))
         write(f"stack-m-{theme}.svg", stack(theme, mobile=True))
         write(f"footer-m-{theme}.svg", footer_mobile(theme))
     render_views(read_views())
