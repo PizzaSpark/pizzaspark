@@ -62,31 +62,51 @@ PROFILE = dict(
     location="Philippines",
     name="SEANTI",
     tagline=("Full-stack engineer shipping", "HR platforms, AI-driven CRMs", "and web + mobile apps end to end."),
+    # Kept in step with the portfolio (my-portfolio/src/data/portfolio.ts).
     now=[
-        ("building", "HR platform @ Humanzlab"),
+        ("building", "HR & payroll @ Humanzlab"),
         ("stack", "React · Hono · Postgres"),
-        ("mobile", "Kotlin · Swift · Flutter"),
+        ("mobile", "Flutter · Kotlin · KMP"),
+        ("ships on", "Cloudflare · Neon"),
+        ("on Play", "Songbook · Alapaap · Eskora"),
         ("into", "cosplay & idols"),
-        ("based", "Philippines"),
     ],
 )
 
+# Selected work and the toolbox mirror the portfolio's highlights and skill groups.
 WORK = [
-    dict(slug="humanzlab", title="Humanzlab HR System", tagline="Hiring and HR, end to end",
-         tags=["React", "TanStack", "Cloudflare", "PostgreSQL", "Prisma", "Expo"], link=True),
-    dict(slug="crm", title="AI-Based CRM", tagline="AI-assisted customer workflows",
-         tags=["TypeScript", "React", "Supabase", "Redis", "QuickBooks"], link=False),
-    dict(slug="sellout", title="Product Sellout System", tagline="Inventory and sellout tracking, web + mobile",
-         tags=["Next.js", "Expo", "AWS", "PostgreSQL"], link=False),
+    dict(slug="humanzlab", title="Humanzlab HR & Payroll", tagline="Hiring, HR and payroll, all in one place",
+         tags=["React", "TanStack", "Hono", "Better Auth", "Cloudflare", "Railway", "PostgreSQL", "Redis",
+               "Prisma", "Kotlin", "Swift"], link=True),
+    dict(slug="crm", title="CRM", tagline="A CRM that stays fast when the data gets big",
+         tags=["React", "TanStack", "Hono", "Cloudflare Workers", "Neon", "Drizzle", "pgvector"], link=True),
+    dict(slug="tasks", title="Realtime Task Management", tagline="One board, and everyone sees it change at once",
+         tags=["React", "TanStack", "Hono", "Durable Objects", "Neon", "Drizzle", "Playwright"], link=True),
+    dict(slug="songbook", title="Platinum Songbook", tagline="Find any song on your karaoke machine",
+         tags=["Flutter", "Dart", "SQLite", "Cloudflare Workers"], link=True),
+    dict(slug="alapaap", title="Alapaap", tagline="Philippine weather at a glance",
+         tags=["Kotlin Multiplatform", "Compose", "Ktor"], link=True),
+    dict(slug="eskora", title="Eskora", tagline="Your school week, organized, with on-device AI",
+         tags=["Flutter", "Gemini Nano", "Cloudflare Workers", "Neon"], link=True),
+    # Not on the portfolio yet; descriptions come from each repo's README.
+    dict(slug="neria", title="Neria", tagline="Download, clip and compress video, in one portable app",
+         tags=["Rust", "Slint", "yt-dlp", "FFmpeg", "mpv"], link=True),
+    dict(slug="gphotos-freer", title="gphotos-freer", tagline="Moves Google Photos off your paid storage, losing nothing",
+         tags=["Python", "JavaScript", "PowerShell", "ExifTool"], link=True),
 ]
 
 STACK = [
-    ("Languages", ["TypeScript", "JavaScript", "Python", "C#"]),
-    ("Frameworks", ["React", "Vite", "Tailwind CSS", "TanStack", "HonoJS", "Elysia", "Express", ".NET"]),
-    ("Databases", ["PostgreSQL", "MySQL", "MongoDB", "SQLite", "Redis", "Prisma", "Drizzle"]),
-    ("Cloud & DevOps", ["Cloudflare", "AWS", "Azure", "Docker", "Vercel", "Railway", "Git", "GitHub"]),
-    ("Mobile", ["Kotlin", "Swift", "Flutter", "KMP", "Expo", "React Native"]),
+    ("Languages", ["TypeScript", "JavaScript", "Python", "C#", "Dart"]),
+    ("Frameworks", ["React", "Vite", "Tailwind CSS", "shadcn/ui", "TanStack", "Zustand", "HonoJS", "ElysiaJS",
+                    "Express", ".NET", "Better Auth", "Zod", "GraphQL", "discord.js"]),
+    ("Databases", ["PostgreSQL", "Neon", "MySQL", "MongoDB", "SQLite", "Redis", "pgvector", "Prisma", "Drizzle"]),
+    ("Cloud & DevOps", ["Cloudflare", "Cloudflare Workers", "Durable Objects", "AWS", "Azure", "Docker", "Vercel",
+                        "Railway", "GitHub Actions", "Git", "GitHub", "Sentry", "Resend"]),
+    ("Mobile", ["Kotlin", "Swift", "Flutter", "KMP", "Jetpack Compose", "Ktor", "Expo", "React Native", "Gemini Nano"]),
+    ("Testing & tooling", ["Vitest", "Playwright", "Turborepo", "pnpm", "Biome"]),
 ]
+
+COUNT_WORD = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][len(WORK)]
 
 WIDTH = 880
 
@@ -234,6 +254,9 @@ class Svg:
             if luminance(fill) < 0.2 or luminance(fill) > 0.85:
                 fill = self.c("ink")
             self.add(f'<path transform="translate({x} {y}) scale({s:.4f})" d="{logo["d"]}" fill="{fill}"/>')
+        elif logo["kind"] == "svg":
+            # A full multi-colour mark with its own viewBox.
+            self.add(f'<g transform="translate({x} {y}) scale({size / logo["viewBox"]:.4f})">{logo["inner"]}</g>')
         else:
             self.add(f'<g transform="translate({x} {y}) scale({s:.4f})" fill="none" stroke="{logo["hex"]}" '
                      f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{logo["inner"]}</g>')
@@ -272,11 +295,22 @@ def hero(theme):
     svg.add(f'<rect x="{x}" y="{y + 30 + 4}" width="{w:.1f}" height="5" rx="1" fill="{svg.c("accent")}" class="mark"/>')
     svg.text(x, y + 30, p["tagline"][1], size=22, weight=700)
     svg.text(x, y + 60, p["tagline"][2], size=22, weight=500)
-    svg.css.append(".mark{transform-box:fill-box;transform-origin:left;animation:mark 1.2s cubic-bezier(.16,1,.3,1) .3s both}"
-                   "@keyframes mark{from{transform:scaleX(0)}to{transform:scaleX(1)}}")
+    mark_css(svg)
 
-    # now.txt window
-    wx, wy, ww, wh = 494, 152, 336, 196
+    now_window(svg, 494, 146, 336, step=23)
+
+    # floating slice + bits
+    svg.pizza(708, 34, 84, cls="bob")
+    bob_css(svg)
+    for bx, by, s, op in ((640, 70, "01", 0.35), (812, 128, "1", 0.3), (600, 128, "0", 0.25)):
+        svg.text(bx, by, s, size=16, mono=True, fill="subtle", extra=f' opacity="{op}"')
+    return svg
+
+
+def now_window(svg, wx, wy, ww, step, key_w=90):
+    """The now.txt terminal window; returns its height."""
+    rows = PROFILE["now"]
+    wh = 60 + len(rows) * step + 14
     svg.card(wx, wy, ww, wh, fill="surface", shadow=5, r=12)
     svg.add(f'<path d="M{wx} {wy + 32} L{wx + ww} {wy + 32}" stroke="{svg.c("border")}" stroke-width="2.5"/>')
     svg.add(f'<path d="M{wx + 12} {wy + 1.25} H{wx + ww - 12} A10.75 10.75 0 0 1 {wx + ww - 1.25} {wy + 12} V{wy + 30.75} '
@@ -284,20 +318,72 @@ def hero(theme):
     for i in range(3):
         svg.add(f'<circle cx="{wx + 18 + i * 15}" cy="{wy + 16}" r="4.5" fill="none" stroke="{svg.c("bar_ink")}" stroke-width="1.8"/>')
     svg.text(wx + 72, wy + 21, "now.txt", size=12, mono=True, fill="bar_ink")
-    for i, (k, v) in enumerate(p["now"]):
-        ly = wy + 62 + i * 25
-        svg.text(wx + 22, ly, k, size=13, mono=True, fill="subtle")
-        svg.text(wx + 112, ly, v, size=13, mono=True)
-    cy = wy + 62 + len(p["now"]) * 25 - 12
-    svg.add(f'<rect x="{wx + 22}" y="{cy}" width="8" height="15" fill="{svg.c("ink")}" class="caret"/>')
+    for i, (k, v) in enumerate(rows):
+        ly = wy + 60 + i * step
+        svg.text(wx + 20, ly, k, size=13, mono=True, fill="subtle")
+        svg.text(wx + 20 + key_w, ly, v, size=13, mono=True)
+    cy = wy + 60 + len(rows) * step - 12
+    svg.add(f'<rect x="{wx + 20}" y="{cy}" width="8" height="15" fill="{svg.c("ink")}" class="caret"/>')
     svg.css.append(".caret{animation:blink 1.1s steps(1) infinite}@keyframes blink{50%{opacity:0}}")
+    return wh
 
-    # floating slice + bits
-    svg.pizza(708, 34, 84, cls="bob")
+
+def bob_css(svg):
     svg.css.append(".bob{transform-box:fill-box;transform-origin:center;animation:bob 5s ease-in-out infinite}"
                    "@keyframes bob{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-8px) rotate(4deg)}}")
-    for bx, by, s, op in ((640, 70, "01", 0.35), (812, 128, "1", 0.3), (600, 128, "0", 0.25)):
-        svg.text(bx, by, s, size=16, mono=True, fill="subtle", extra=f' opacity="{op}"')
+
+
+def mark_css(svg):
+    svg.css.append(".mark{transform-box:fill-box;transform-origin:left;animation:mark 1.2s cubic-bezier(.16,1,.3,1) .3s both}"
+                   "@keyframes mark{from{transform:scaleX(0)}to{transform:scaleX(1)}}")
+
+
+def wrap(face, s, size, max_w, tracking=0.0, sep=" "):
+    """Greedy line wrap by measured width."""
+    lines, cur = [], ""
+    for word in s.split(sep):
+        trial = f"{cur}{sep}{word}" if cur else word
+        if cur and measure(face, trial, size, tracking) > max_w:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = trial
+    return lines + [cur]
+
+
+# Phone versions: drawn at roughly the width a phone shows the README, so text
+# keeps its real size instead of being shrunk to fit an 880px card.
+M_WIDTH = 440
+
+
+def hero_mobile(theme):
+    p = PROFILE
+    W = M_WIDTH
+    x = 26
+    wy = 270
+    rows_h = 60 + len(p["now"]) * 23 + 14
+    h = wy + rows_h + 30
+    svg = Svg(W, h + 10, theme, f"{p['name']}, {p['location']}. " + " ".join(p["tagline"]))
+    svg.card(4, 4, W - 14, h, fill="paper", shadow=6)
+    svg.grid_paper(4, 4, W - 14, h)
+
+    svg.eyebrow(x, 48, p["location"], 220)
+    svg.text(x - 3, 140, p["name"], size=88, weight=700, tracking=-0.045)
+
+    y = 182
+    svg.text(x, y, p["tagline"][0], size=18, weight=500)
+    w = measure(("G", 700), p["tagline"][1], 18)
+    svg.add(f'<rect x="{x}" y="{y + 26 + 4}" width="{w:.1f}" height="4" rx="1" fill="{svg.c("accent")}" class="mark"/>')
+    svg.text(x, y + 26, p["tagline"][1], size=18, weight=700)
+    svg.text(x, y + 52, p["tagline"][2], size=18, weight=500)
+    mark_css(svg)
+
+    now_window(svg, x, wy, W - 14 - 2 * x + 4, step=23, key_w=84)
+
+    svg.pizza(W - 104, 22, 64, cls="bob")
+    bob_css(svg)
+    for bx, by, s, op in ((W - 128, 46, "01", 0.35), (W - 40, 104, "1", 0.3)):
+        svg.text(bx, by, s, size=14, mono=True, fill="subtle", extra=f' opacity="{op}"')
     return svg
 
 
@@ -330,31 +416,82 @@ def button(theme, label, kind):
 
 
 def work_head(theme):
-    svg = Svg(WIDTH, 96, theme, "Selected work: three things worth opening")
+    svg = Svg(WIDTH, 96, theme, f"Selected work: {COUNT_WORD} things worth opening")
     svg.eyebrow(4, 28, "Selected work", 360)
-    svg.text(2, 70, "Three things worth opening", size=30, weight=700, tracking=-0.02)
+    svg.text(2, 70, f"{COUNT_WORD.capitalize()} things worth opening", size=30, weight=700, tracking=-0.02)
     svg.add(f'<line x1="2" y1="94" x2="{WIDTH - 2}" y2="94" stroke="{svg.c("border")}" stroke-width="2"/>')
     return svg
 
 
 def work_row(theme, i, item):
-    svg = Svg(WIDTH, 118, theme, f"{i + 1:02d} {item['title']}: {item['tagline']}")
+    # Long tag lists wrap rather than run under the arrow.
+    tag_lines = wrap(("M", 400), " · ".join(t.upper() for t in item["tags"]), 11, WIDTH - 112 - 64, 0.04, sep=" · ")
+    h = 118 + (len(tag_lines) - 1) * 18
+    svg = Svg(WIDTH, h, theme, f"{i + 1:02d} {item['title']}: {item['tagline']}")
     num = f"{i + 1:02d}"
     svg.add(f'<text x="4" y="74" font-family="G" font-size="56" font-weight="700" fill="none" '
             f'stroke="{svg.c("ink")}" stroke-width="1.4" letter-spacing="-2">{num}</text>')
     svg.used[("G", 700)].update(num)
     svg.text(112, 44, item["title"], size=26, weight=700, tracking=-0.02)
     svg.text(112, 70, item["tagline"], size=16, fill="muted")
-    svg.text(112, 96, " · ".join(t.upper() for t in item["tags"]), size=11, mono=True, fill="subtle", tracking=0.04)
+    for j, line in enumerate(tag_lines):
+        svg.text(112, 96 + j * 18, line, size=11, mono=True, fill="subtle", tracking=0.04)
     if item["link"]:
         svg.add(f'<circle cx="{WIDTH - 28}" cy="54" r="18" fill="{svg.c("surface")}" stroke="{svg.c("border")}" stroke-width="2"/>')
         svg.arrow(WIDTH - 28, 54, size=12, diagonal=True)
-    svg.add(f'<line x1="2" y1="116" x2="{WIDTH - 2}" y2="116" stroke="{svg.c("line")}" stroke-width="1.5"/>')
+    svg.add(f'<line x1="2" y1="{h - 2}" x2="{WIDTH - 2}" y2="{h - 2}" stroke="{svg.c("line")}" stroke-width="1.5"/>')
     return svg
 
 
-def stack(theme):
-    chip_h, gap, label_w, x0, x1 = 32, 10, 168, 44, WIDTH - 50
+def work_head_mobile(theme):
+    W = M_WIDTH
+    svg = Svg(W, 84, theme, f"Selected work: {COUNT_WORD} things worth opening")
+    svg.eyebrow(4, 24, "Selected work", 220)
+    svg.text(2, 60, f"{COUNT_WORD.capitalize()} things worth opening", size=25, weight=700, tracking=-0.02)
+    svg.add(f'<line x1="2" y1="82" x2="{W - 2}" y2="82" stroke="{svg.c("border")}" stroke-width="2"/>')
+    return svg
+
+
+def work_row_mobile(theme, i, item):
+    W = M_WIDTH
+    x = 62
+    tag_lines = wrap(("M", 400), " · ".join(t.upper() for t in item["tags"]), 10.5, W - x - 6, 0.04, sep=" · ")
+    title_w = W - x - (48 if item["link"] else 6)
+    title_lines = wrap(("G", 700), item["title"], 20, title_w, -0.02)
+    tagline_lines = wrap(("G", 400), item["tagline"], 14.5, title_w)
+    h = 36 + (len(title_lines) - 1) * 24 + len(tagline_lines) * 20 + len(tag_lines) * 16 + 28
+    svg = Svg(W, h, theme, f"{i + 1:02d} {item['title']}: {item['tagline']}")
+    num = f"{i + 1:02d}"
+    svg.add(f'<text x="2" y="58" font-family="G" font-size="42" font-weight="700" fill="none" '
+            f'stroke="{svg.c("ink")}" stroke-width="1.2" letter-spacing="-1.5">{num}</text>')
+    svg.used[("G", 700)].update(num)
+    y = 36
+    for line in title_lines:
+        svg.text(x, y, line, size=20, weight=700, tracking=-0.02)
+        y += 24
+    y -= 2
+    for line in tagline_lines:
+        svg.text(x, y, line, size=14.5, fill="muted")
+        y += 20
+    y += 2
+    for line in tag_lines:
+        svg.text(x, y, line, size=10.5, mono=True, fill="subtle", tracking=0.04)
+        y += 16
+    if item["link"]:
+        svg.add(f'<circle cx="{W - 22}" cy="32" r="16" fill="{svg.c("surface")}" stroke="{svg.c("border")}" stroke-width="2"/>')
+        svg.arrow(W - 22, 32, size=11, diagonal=True)
+    svg.add(f'<line x1="2" y1="{h - 2}" x2="{W - 2}" y2="{h - 2}" stroke="{svg.c("line")}" stroke-width="1.5"/>')
+    return svg
+
+
+def stack(theme, mobile=False):
+    W = M_WIDTH if mobile else WIDTH
+    chip_h, gap = 32, 10
+    if mobile:
+        # Labels sit above their chips instead of in a left column.
+        label_w, x0, x1, label_h = 0, 24, W - 30, 26
+    else:
+        label_w, x0, x1, label_h = 168, 44, W - 50, 0
     rows = []
     for label, skills in STACK:
         lines, cur, cx = [], [], x0 + label_w
@@ -368,21 +505,25 @@ def stack(theme):
         lines.append(cur)
         rows.append((label, lines))
 
-    top = 128
-    body = sum(len(lines) * (chip_h + gap) - gap + 30 for _, lines in rows)
+    top = 112 if mobile else 128
+    body = sum(label_h + len(lines) * (chip_h + gap) - gap + 30 for _, lines in rows)
     h = top + body + 30
     alt = "What I build with. " + " ".join(f"{label}: {', '.join(skills)}." for label, skills in STACK)
-    svg = Svg(WIDTH, h + 10, theme, alt)
-    svg.card(4, 4, WIDTH - 14, h, fill="paper", shadow=6)
-    svg.grid_paper(4, 4, WIDTH - 14, h)
-    svg.eyebrow(x0, 52, "Toolbox", 400)
-    svg.text(x0, 96, "What I build with", size=32, weight=700, tracking=-0.02)
+    svg = Svg(W, h + 10, theme, alt)
+    svg.card(4, 4, W - 14, h, fill="paper", shadow=6)
+    svg.grid_paper(4, 4, W - 14, h)
+    svg.eyebrow(x0, 46 if mobile else 52, "Toolbox", 220 if mobile else 400)
+    svg.text(x0, 86 if mobile else 96, "What I build with", size=28 if mobile else 32, weight=700, tracking=-0.02)
 
     y = top
     for label, lines in rows:
         svg.add(f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" stroke="{svg.c("line")}" stroke-width="1.5"/>')
         y += 15
-        svg.text(x0, y + 21, label.upper(), size=11, weight=500, fill="muted", tracking=0.16)
+        if mobile:
+            svg.text(x0, y + 12, label.upper(), size=11.5, weight=500, fill="muted", tracking=0.16)
+            y += label_h
+        else:
+            svg.text(x0, y + 21, label.upper(), size=11, weight=500, fill="muted", tracking=0.16)
         for line in lines:
             for s, cx, cw in line:
                 svg.card(cx, y, cw, chip_h, fill="surface", r=8, shadow=2, stroke=1.6)
@@ -410,6 +551,30 @@ def footer(theme):
         ".walk{transform-box:fill-box;transform-origin:center;animation:walk 14s linear infinite}"
         "@keyframes walk{0%{transform:translateX(0)}45%{transform:translateX(760px)}"
         "50%{transform:translateX(760px) scaleX(-1)}95%{transform:translateX(0) scaleX(-1)}100%{transform:translateX(0)}}")
+    return svg
+
+
+def footer_mobile(theme):
+    W, x = M_WIDTH, 26
+    body = wrap(("G", 400), "Open to roles, freelance builds and interesting problems. Email is fastest.", 15.5, W - 2 * x - 10)
+    by = 128
+    line_y = by + len(body) * 22 + 46
+    h = line_y + 24
+    svg = Svg(W, h + 10, theme, "Let's build something. Open to roles, freelance builds and interesting problems; email is fastest.")
+    svg.card(4, 4, W - 14, h, fill="band", shadow=6)
+    svg.add(f'<circle cx="60" cy="40" r="120" fill="{svg.c("accent")}" opacity="0.18" clip-path="url(#fclip)"/>')
+    svg.defs.append(f'<clipPath id="fclip"><rect x="4" y="4" width="{W - 14}" height="{h}" rx="14"/></clipPath>')
+    svg.eyebrow(x, 46, "Contact", 220)
+    svg.text(x - 2, 92, "Let’s build something.", size=31, weight=700, tracking=-0.03)
+    for i, line in enumerate(body):
+        svg.text(x, by + i * 22, line, size=15.5, fill="muted")
+    svg.add(f'<line x1="{x}" y1="{line_y}" x2="{W - 30}" y2="{line_y}" stroke="{svg.c("subtle")}" stroke-width="1.5" stroke-dasharray="4 6"/>')
+    svg.pizza(x, line_y - 38, 34, cls="walk")
+    dist = W - 30 - x - 34
+    svg.css.append(
+        ".walk{transform-box:fill-box;transform-origin:center;animation:walk 9s linear infinite}"
+        f"@keyframes walk{{0%{{transform:translateX(0)}}45%{{transform:translateX({dist}px)}}"
+        f"50%{{transform:translateX({dist}px) scaleX(-1)}}95%{{transform:translateX(0) scaleX(-1)}}100%{{transform:translateX(0)}}}}")
     return svg
 
 
@@ -472,6 +637,13 @@ def main():
             write(f"work-{item['slug']}-{theme}.svg", work_row(theme, i, item))
         write(f"stack-{theme}.svg", stack(theme))
         write(f"footer-{theme}.svg", footer(theme))
+        # Phone layouts; the README picks them with a max-width media query.
+        write(f"hero-m-{theme}.svg", hero_mobile(theme))
+        write(f"work-head-m-{theme}.svg", work_head_mobile(theme))
+        for i, item in enumerate(WORK):
+            write(f"work-{item['slug']}-m-{theme}.svg", work_row_mobile(theme, i, item))
+        write(f"stack-m-{theme}.svg", stack(theme, mobile=True))
+        write(f"footer-m-{theme}.svg", footer_mobile(theme))
     render_views(read_views())
 
 
