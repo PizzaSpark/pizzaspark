@@ -120,7 +120,7 @@ COUNT_WORD = ["zero", "one", "two", "three", "four", "five", "six", "seven", "ei
 # GitHub shows the README 846px wide on a computer and about 308px on a phone, and
 # its theme script breaks max-width sources (it serves them on every screen). So
 # cards are HALF wide: two fit side by side on a computer and they stack on a
-# phone, where they only shrink to about three quarters. Keep body text at 16+.
+# phone, where they only shrink to about three quarters. Keep body text at 17+.
 HALF = 418
 WIDTH = 880
 
@@ -191,6 +191,7 @@ def esc(s):
 class Svg:
     def __init__(self, w, h, theme, title):
         self.w, self.h, self.t, self.title = w, h, THEMES[theme], title
+        self.dark = theme == "dark"
         self.parts, self.css, self.defs = [], [], []
         self.used = defaultdict(set)
 
@@ -227,7 +228,7 @@ class Svg:
         self.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#{pid})" clip-path="url(#{cid})"/>')
 
     def eyebrow(self, x, y, label, line_to, size=12):
-        w = self.text(x, y, label.upper(), size=size, weight=500, fill="subtle", tracking=0.18)
+        w = self.text(x, y, label.upper(), size=size, weight=500, fill="muted", tracking=0.14)
         self.add(f'<line x1="{x + w + 12:.1f}" y1="{y - 4}" x2="{line_to}" y2="{y - 4}" '
                  f'stroke="{self.c("line")}" stroke-width="1.5"/>')
 
@@ -259,6 +260,9 @@ class Svg:
 
     def logo(self, name, x, y, size=16):
         logo = LOGOS.get(name)
+        if logo and self.dark and name in DIM_ON_DARK:
+            logo = {k: re.sub(r"#[0-9a-fA-F]{6}\b", lambda m: lighten(m[0]), v) if isinstance(v, str) else v
+                    for k, v in logo.items()}
         s = size / 24
         if not logo:
             self.text(x + size / 2, y + size * 0.75, name[0], size=size * 0.8, weight=700, anchor="middle")
@@ -284,6 +288,18 @@ class Svg:
                 + "".join(self.parts) + "</svg>")
 
 
+# Brand marks too dark to see on the dark theme's chips; drawn lighter there.
+DIM_ON_DARK = {"C#", ".NET", "Prisma", "Sentry", "MySQL", "PostgreSQL", "pgvector", "Flutter"}
+
+
+def lighten(hex_color, amount=0.55):
+    """Mix a dark colour towards white; light colours stay as they are."""
+    if luminance(hex_color) > 0.5:
+        return hex_color
+    n = int(hex_color.lstrip("#"), 16)
+    return "#" + "".join(f"{round(v + (255 - v) * amount):02X}" for v in ((n >> 16) & 255, (n >> 8) & 255, n & 255))
+
+
 def luminance(hex_color):
     n = int(hex_color.lstrip("#"), 16)
     r, g, b = (n >> 16) & 255, (n >> 8) & 255, n & 255
@@ -302,7 +318,7 @@ def hero(theme):
     svg.card(4, 4, HALF - 14, HERO_H, fill="paper", shadow=6)
     svg.grid_paper(4, 4, HALF - 14, HERO_H)
     x = 26
-    svg.eyebrow(x, 50, p["location"], 270, size=14)
+    svg.eyebrow(x, 50, p["location"], 290, size=17)
     svg.text(x - 4, 156, p["name"], size=98, weight=700, tracking=-0.045)
     y, size = 214, 20.5
     svg.text(x, y, p["tagline"][0], size=size, weight=500)
@@ -323,23 +339,24 @@ def now(theme):
     return svg
 
 
-def now_window(svg, wx, wy, ww, wh, bar=44, size=16):
+def now_window(svg, wx, wy, ww, wh, bar=44, size=18):
     rows = PROFILE["now"]
-    key_w = max(measure(("M", 400), k, size) for k, _ in rows) + 16
+    # One size for every row: the biggest that keeps the longest value inside.
+    longest_k = max(measure(("M", 400), k, 1) for k, _ in rows)
+    longest_v = max(measure(("M", 400), v, 1) for _, v in rows)
+    size = min(size, (ww - 22 - 14 - 16) / (longest_k + longest_v))
+    key_w = max(measure(("M", 400), k, size) for k, _ in rows) + 14
     svg.card(wx, wy, ww, wh, fill="surface", shadow=6, r=14)
     svg.add(f'<path d="M{wx + 14} {wy + 1.25} H{wx + ww - 14} A12.75 12.75 0 0 1 {wx + ww - 1.25} {wy + 14} V{wy + bar} '
             f'H{wx + 1.25} V{wy + 14} A12.75 12.75 0 0 1 {wx + 14} {wy + 1.25} Z" fill="{svg.c("bar")}"/>')
     svg.add(f'<path d="M{wx} {wy + bar} H{wx + ww}" stroke="{svg.c("border")}" stroke-width="2.5"/>')
     for i in range(3):
         svg.add(f'<circle cx="{wx + 24 + i * 19}" cy="{wy + bar / 2}" r="5.5" fill="none" stroke="{svg.c("bar_ink")}" stroke-width="2"/>')
-    svg.text(wx + 90, wy + bar / 2 + 5, "now.txt", size=15, mono=True, fill="bar_ink")
+    svg.text(wx + 90, wy + bar / 2 + 5, "now.txt", size=17, mono=True, fill="bar_ink")
     y, step = wy + bar + 40, 37
     for k, v in rows:
-        svg.text(wx + 22, y, k, size=size, mono=True, fill="subtle")
-        w = measure(("M", 400), v, size)
-        # Long values tighten a little instead of leaving the window.
-        room = ww - 22 - key_w - 16
-        svg.text(wx + 22 + key_w, y, v, size=size if w <= room else round(size * room / w, 2), mono=True)
+        svg.text(wx + 22, y, k, size=round(size, 2), mono=True, fill="muted")
+        svg.text(wx + 22 + key_w, y, v, size=round(size, 2), mono=True)
         y += step
     svg.add(f'<rect x="{wx + 22}" y="{y - 14}" width="9" height="17" fill="{svg.c("ink")}" class="caret"/>')
     svg.css.append(".caret{animation:blink 1.1s steps(1) infinite}@keyframes blink{50%{opacity:0}}")
@@ -398,30 +415,28 @@ def button(theme, label, kind):
 
 def heading(theme, eyebrow, title):
     svg = Svg(HALF, 92, theme, f"{eyebrow}: {title}")
-    svg.eyebrow(4, 26, eyebrow, 300, size=14)
+    svg.eyebrow(4, 26, eyebrow, 320, size=17)
     svg.text(2, 70, title, size=30, weight=700, tracking=-0.02)
     return svg
 
 
 def tagline_size(item):
-    """17, or a little less when that keeps the tagline on one line."""
-    size = 17
-    while size > 15.5 and measure(("G", 400), item["tagline"], size) > HALF - 54:
+    """20, or a little less when that keeps the tagline on one line."""
+    size = 20
+    while size > 18.5 and measure(("G", 400), item["tagline"], size) > HALF - 54:
         size -= 0.25
-    return size if measure(("G", 400), item["tagline"], size) <= HALF - 54 else 17
+    return size if measure(("G", 400), item["tagline"], size) <= HALF - 54 else 20
 
 
 def work_lines(item):
     return (wrap(("G", 400), item["tagline"], tagline_size(item), HALF - 54),
-            wrap(("M", 400), " · ".join(item["tags"]), 14, HALF - 60, sep=" · "))
+            wrap(("M", 400), " · ".join(item["tags"]), 16.5, HALF - 54, sep=" · "))
 
 
 def work_card(theme, i, item):
     # Every card is as tall as its row needs, so neighbours line up.
     pair = WORK[i - i % 2:i - i % 2 + 2]
-    n_tag = max(len(work_lines(it)[0]) for it in pair)
-    n_mono = max(len(work_lines(it)[1]) for it in pair)
-    h = 118 + n_tag * 23 + 14 + n_mono * 21 + 10
+    h = max(118 + len(a) * 26 + 14 + len(b) * 25 + 12 for a, b in map(work_lines, pair))
     tagline, tags = work_lines(item)
     svg = Svg(HALF, h + 10, theme, f"{i + 1:02d} {item['title']}: {item['tagline']}")
     svg.card(4, 4, HALF - 14, h, fill="surface", shadow=5)
@@ -432,46 +447,46 @@ def work_card(theme, i, item):
     if item["link"]:
         svg.add(f'<circle cx="{HALF - 48}" cy="44" r="18" fill="{svg.c("accent")}" stroke="{svg.c("border")}" stroke-width="2"/>')
         svg.arrow(HALF - 48, 44, size=12, color="accent_ink")
-    size = 26
+    size = 29
     while measure(("G", 700), item["title"], size, -0.02) > HALF - 56:
         size -= 0.5
     svg.text(24, 98, item["title"], size=size, weight=700, tracking=-0.02)
     for j, line in enumerate(tagline):
-        svg.text(24, 126 + j * 23, line, size=tagline_size(item), fill="muted")
+        svg.text(24, 128 + j * 26, line, size=tagline_size(item), fill="muted")
     for j, line in enumerate(tags):
-        svg.text(24, 118 + n_tag * 23 + 20 + j * 21, line, size=14, mono=True, fill="muted")
+        svg.text(24, 118 + len(tagline) * 26 + 24 + j * 25, line, size=16.5, mono=True, fill="muted")
     return svg
 
 
 def see_all(theme):
     """Fills the last slot beside the fifth card and leads to the full list."""
     tagline, tags = work_lines(WORK[-1])
-    h = 118 + len(tagline) * 23 + 14 + len(tags) * 21 + 10
+    h = 118 + len(tagline) * 26 + 14 + len(tags) * 25 + 12
     svg = Svg(HALF, h + 10, theme, "See every project on my portfolio")
     svg.card(4, 4, HALF - 14, h, fill="accent", shadow=5)
     svg.arrow(HALF - 48, 44, size=20, color="accent_ink", stroke=3)
     svg.text(24, 98, "See every project", size=30, weight=700, tracking=-0.02, fill="accent_ink")
-    svg.text(24, 128, "Screenshots, links and the full list,", size=17, fill="accent_ink")
-    svg.text(24, 151, "on my portfolio.", size=17, fill="accent_ink")
+    svg.text(24, 130, "Screenshots, links and the full list,", size=20, fill="accent_ink")
+    svg.text(24, 157, "on my portfolio.", size=20, fill="accent_ink")
     return svg
 
 
 def more_row(theme, item):
     """A compact card: title, small label, tagline and an arrow."""
-    h = 104
+    h = 116
     svg = Svg(HALF, h, theme, f"{item['title']}: {item['tagline']} ({item['kind']})")
-    svg.text(4, 28, item["kind"], size=14, mono=True, fill="muted")
-    svg.text(3, 56, item["title"], size=22, weight=700, tracking=-0.02)
-    size = 17
+    svg.text(4, 28, item["kind"], size=17, mono=True, fill="muted")
+    svg.text(3, 61, item["title"], size=25, weight=700, tracking=-0.02)
+    size = 20
     while measure(("G", 400), item["tagline"], size) > HALF - 8:
         size -= 0.25
-    svg.text(4, 82, item["tagline"], size=size, fill="muted")
+    svg.text(4, 91, item["tagline"], size=size, fill="muted")
     svg.arrow(HALF - 22, 46, size=13, stroke=2.2)
     svg.add(f'<line x1="2" y1="{h - 2}" x2="{HALF - 6}" y2="{h - 2}" stroke="{svg.c("line")}" stroke-width="1.5"/>')
     return svg
 
 
-def stack_rows(skills, x0=24, size=16.5):
+def stack_rows(skills, x0=24, size=18.5):
     lines, cur, cx = [], [], x0
     for s in skills:
         cw = 10 + 20 + 8 + measure(("G", 500), s, size) + 12
@@ -497,7 +512,7 @@ def stack(theme, i):
         for s, cx, cw in line:
             svg.card(cx, y, cw, 36, fill="surface", r=8, shadow=2, stroke=1.6)
             svg.logo(s, cx + 10, y + 8, 20)
-            svg.text(cx + 38, y + 24, s, size=16.5, weight=500)
+            svg.text(cx + 38, y + 24.5, s, size=18.5, weight=500)
     return svg
 
 
