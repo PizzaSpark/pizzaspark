@@ -8,8 +8,7 @@
 
 ### I’m Sean Godric Reyes, Seanti for short. I turn messy real-world problems into clean, fast full-stack products, on the web and on phones.
 
-<img alt="Seanti’s avatar, drawn in dots" src="assets/portrait.svg" width="400" />
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/now-dark.svg" /><img alt="Now: building: HR &amp; payroll @ Humanzlab; stack: React · Hono · Postgres; mobile: Flutter · Kotlin · KMP; ships on: Cloudflare · Neon; on Play: Songbook · Eskora · Alapaap; into: cosplay &amp; idols" src="assets/now-light.svg" width="400" /></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/now-dark.svg" /><img alt="Now: building: HR &amp; payroll @ Humanzlab; stack: React · Hono · Postgres; mobile: Flutter · Kotlin · KMP; ships on: Cloudflare · Neon; on Play: Songbook · Eskora · Alapaap; into: cosplay &amp; idols" src="assets/now-light.svg" width="804" /></picture>
 
 <br>
 

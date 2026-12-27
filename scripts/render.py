@@ -7,7 +7,7 @@
 
 The look matches the portfolio: a dot matrix sign in the pizza bolt's colours,
 black, cheese and pepperoni, with Geist for text. dots.json holds the portfolio's
-dot alphabet, bolt, slice and avatar. GitHub shows README images through <img>,
+dot alphabet, bolt and slice. GitHub shows README images through <img>,
 which can't load webfonts, so each SVG embeds a subset of the font.
 """
 
@@ -341,39 +341,21 @@ def hero(theme):
     return svg
 
 
-NOW_H = 372
-
-
-def portrait():
-    """The avatar in dots, from the portfolio's About section."""
-    svg = Svg(HALF, NOW_H, "light", "Seanti's avatar, drawn in dots")
-    svg.field(CHEESE)
-    svg.add(f'<rect width="{HALF}" height="{NOW_H}" fill="{svg.c("canvas")}"/>')
-    pitch, n = 7.9, 44
-    x, y = (HALF - n * pitch) / 2, (NOW_H - n * pitch) / 2
-    face = DOTS["portrait"]
-    lit = {tuple(cell) for cells in face.values() for cell in cells}
-    svg.dots([(c, r) for r in range(n) for c in range(n) if (c, r) not in lit], x, y, pitch, "unlit", size=0.26)
-    for color, cells in face.items():
-        svg.dots(cells, x, y, pitch, color, size=0.9)
-    return svg
-
-
 def now(theme):
     """What he is up to, on the black panel."""
     rows = PROFILE["now"]
-    svg = Svg(HALF, NOW_H, theme, "Now: " + "; ".join(f"{k} {v}" for k, v in rows))
+    w, h, step = WIDTH, 466, 56
+    svg = Svg(w, h, theme, "Now: " + "; ".join(f"{k} {v}" for k, v in rows))
     svg.field(INK)
-    svg.add(f'<rect width="{HALF}" height="{NOW_H}" fill="{svg.c("canvas")}"/>')
-    svg.lettering(26, 28, "Now", 2.6)
-    key_w = max(measure(("G", 400), k, 19) for k, _ in rows) + 20
-    size = min(20.5, *((HALF - 48 - key_w) / measure(("G", 500), v, 1) for _, v in rows))
+    svg.add(f'<rect width="{w}" height="{h}" rx="3" fill="{svg.c("canvas")}"/>')
+    svg.lettering(42, 38, "Now", 4.2)
+    key_w = max(measure(("G", 400), k, 32) for k, _ in rows) + 40
     for i, (k, v) in enumerate(rows):
-        y = 114 + i * 46
-        svg.text(26, y, k, size=19, fill="subtle")
-        svg.text(26 + key_w, y, v, size=round(size, 2), weight=500)
+        y = 154 + i * step
+        svg.text(42, y, k, size=32, fill="subtle")
+        svg.text(42 + key_w, y, v, size=34, weight=500, tracking=-0.01)
         if i < len(rows) - 1:
-            svg.rule(28, y + 17, HALF - 56)
+            svg.rule(44, y + 20, w - 88)
     return svg
 
 
@@ -596,7 +578,6 @@ def main():
         VIEWS.write_text(json.dumps({"views": views}, indent=2) + "\n")
         render_views(views)
         return
-    write("portrait.svg", portrait())
     for theme in THEMES:
         write(f"hero-{theme}.svg", hero(theme))
         write(f"now-{theme}.svg", now(theme))
